@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поле · дуель · @its.annamath</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{ --pink:#FD94BD; --accent:#E2457E; --soft:#FFE6F0; --line:#FCE3EC; --ink:#3A2A32; --muted:#8C7380; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ min-height:100%; }
+body{ font-family:Montserrat,system-ui,sans-serif; color:var(--ink); background:#fff;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:26px 26px; }
+button{ font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+button:disabled{ cursor:default; opacity:.35; }
+.hidden{ display:none!important; }
+.brand{ font-size:13px; font-weight:700; letter-spacing:2px; color:var(--accent); text-transform:uppercase; }
+h1{ font-size:clamp(34px,4.4vw,58px); font-weight:800; text-transform:uppercase; line-height:1.05; margin:6px 0 8px; }
+.btn{ background:var(--accent); color:#fff; font-weight:700; font-size:18px; border-radius:14px; padding:14px 22px; }
+.btn.soft{ background:var(--soft); color:var(--accent); }
+kbd{ font:700 12px Montserrat,sans-serif; background:rgba(255,255,255,.3); border-radius:6px; padding:2px 6px; margin-left:8px; }
+.btn.soft kbd{ background:#fff; }
+
+/* старт */
+#start{ max-width:720px; margin:0 auto; padding:48px 22px; }
+.sub{ color:var(--muted); font-size:16px; line-height:1.5; margin-bottom:26px; }
+.card{ background:#fff; border:2px solid var(--pink); border-radius:20px; padding:18px 20px; margin-bottom:16px; }
+.card h3{ font-size:13px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+.row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.row input[type=text]{ flex:1; min-width:180px; font:600 17px Montserrat,sans-serif; color:var(--ink); border:2px solid var(--line); border-radius:12px; padding:11px 14px; outline:none; }
+.row input[type=text]:focus{ border-color:var(--pink); }
+.topic{ display:flex; align-items:center; gap:12px; font-weight:600; font-size:17px; padding:6px 0; cursor:pointer; }
+.topic input{ width:22px; height:22px; accent-color:var(--accent); }
+.topic small{ color:var(--muted); font-weight:500; font-size:14px; }
+.choice button{ min-width:64px; height:48px; padding:0 14px; border-radius:12px; background:var(--soft); color:var(--accent); font-weight:800; font-size:18px; }
+.choice button.on{ background:var(--accent); color:#fff; }
+.rules{ color:var(--muted); font-size:15px; line-height:1.6; }
+.rules b{ color:var(--ink); }
+
+/* дуель */
+#game{ min-height:100vh; padding:24px 28px; display:flex; flex-direction:column; gap:22px; }
+.clocks{ display:grid; grid-template-columns:1fr auto 1fr; gap:18px; align-items:stretch; }
+.clock{ background:#fff; border:3px solid var(--line); border-radius:22px; padding:16px 22px; text-align:center; transition:.25s; }
+.clock .nm{ font-weight:700; font-size:clamp(17px,1.8vw,24px); }
+.clock .t{ font-weight:800; font-size:clamp(54px,7vw,104px); line-height:1.05; font-variant-numeric:tabular-nums; color:var(--muted); }
+.clock .bar{ height:10px; border-radius:6px; background:var(--line); overflow:hidden; margin-top:8px; }
+.clock .bar i{ display:block; height:100%; background:var(--pink); width:100%; }
+.clock.cur{ border-color:var(--accent); background:var(--soft); box-shadow:0 8px 26px rgba(226,69,126,.22); }
+.clock.cur .t{ color:var(--accent); }
+.clock.low .t{ animation:blink 1s steps(2) infinite; }
+@keyframes blink{ 50%{ opacity:.35; } }
+.vs{ align-self:center; font-weight:800; font-size:26px; color:var(--pink); }
+.qcard{ flex:1; min-height:280px; background:#fff; border:3px solid var(--pink); border-radius:26px; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  padding:40px 40px 34px; text-align:center; position:relative; }
+.qn{ position:absolute; top:16px; left:22px; font-weight:800; font-size:13px; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); }
+.q{ font-size:clamp(26px,3.2vw,48px); font-weight:700; line-height:1.3; }
+.ans{ margin-top:22px; background:var(--accent); color:#fff; font-weight:800; font-size:clamp(22px,2.4vw,34px); border-radius:16px; padding:12px 26px; }
+.ans.pass{ background:var(--soft); color:var(--accent); }
+.acts{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+.acts .btn{ font-size:20px; padding:16px 26px; }
+
+/* вікна */
+.modal{ position:fixed; inset:0; background:rgba(58,42,50,.35); display:grid; place-items:center; z-index:10; }
+.box{ background:#fff; border-radius:24px; padding:32px 36px; text-align:center; max-width:640px; width:92%; box-shadow:0 18px 48px rgba(58,42,50,.25); }
+.box h2{ font-size:32px; font-weight:800; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+.box p{ font-size:19px; line-height:1.5; margin-bottom:22px; }
+@media (max-width:700px){ #game{ padding:16px; } .clocks{ grid-template-columns:1fr 1fr; } .vs{ display:none; } .qcard{ padding:40px 18px 26px; } kbd{ display:none; } }
+</style>
+</head>
+<body>
+
+<!-- СТАРТ -->
+<section id="start">
+  <div class="brand">@its.annamath · розминка</div>
+  <h1>Поле · дуель</h1>
+  <p class="sub">У кожної свій годинник. Відповіла правильно — твій час зупиняється, і відповідає суперниця.</p>
+
+  <div class="card">
+    <h3>Гравці</h3>
+    <div class="row">
+      <input type="text" id="p1" value="Учениця 1" aria-label="Гравець 1">
+      <input type="text" id="p2" value="Учениця 2" aria-label="Гравець 2">
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Тема</h3>
+    <div id="topics"></div>
+  </div>
+
+  <div class="card">
+    <h3>Час на кожну</h3>
+    <div class="row choice" id="time"></div>
+  </div>
+
+  <div class="card rules">
+    <b>Як вести:</b> натисни «Правильно» (<b>пробіл</b>), коли учениця відповіла, — її годинник зупиниться, а суперниця отримає нове питання.
+    «Пас» (<b>P</b>) — питання змінюється, але час іде далі й знімається ще <b>3 секунди</b>.
+    Програє та, у кого першою закінчиться час. Пауза — <b>Esc</b>.
+  </div>
+
+  <button class="btn" id="go">До дуелі</button>
+</section>
+
+<!-- ДУЕЛЬ -->
+<section id="game" class="hidden">
+  <div class="clocks">
+    <div class="clock" id="c0"><div class="nm"></div><div class="t"></div><div class="bar"><i></i></div></div>
+    <div class="vs">VS</div>
+    <div class="clock" id="c1"><div class="nm"></div><div class="t"></div><div class="bar"><i></i></div></div>
+  </div>
+  <div class="qcard">
+    <div class="qn" id="qn"></div>
+    <div class="q" id="q"></div>
+    <div class="ans hidden" id="ans"></div>
+  </div>
+  <div class="acts">
+    <button class="btn" id="startBtn">Старт<kbd>пробіл</kbd></button>
+    <button class="btn hidden" id="ok">Правильно<kbd>пробіл</kbd></button>
+    <button class="btn soft hidden" id="pass">Пас −3 с<kbd>P</kbd></button>
+    <button class="btn soft hidden" id="pause">Пауза<kbd>Esc</kbd></button>
+  </div>
+</section>
+
+<div class="modal hidden" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+/* ===== Теми: щоб додати нову — допиши об'єкт у TOPICS ([питання, відповідь]) ===== */
+const TOPICS = [
+  { id: 'geom1', title: 'Найпростіші фігури і кути', qs: [
+    ['Скільки прямих можна провести через дві точки?', 'Одну'],
+    ['Якими літерами позначають точки?', 'Великими латинськими'],
+    ['Як називають частину прямої, обмежену двома точками?', 'Відрізок'],
+    ['Як називають частину прямої, яка має початок, але не має кінця?', 'Промінь'],
+    ['Як називають точку, що ділить відрізок навпіл?', 'Середина відрізка'],
+    ['C — середина відрізка AB, AC = 4 см. Чому дорівнює AB?', '8 см'],
+    ['Як називають лінію з відрізків, послідовно з’єднаних кінцями?', 'Ламана'],
+    ['Як називають два промені зі спільним початком, що лежать на одній прямій?', 'Доповняльні'],
+    ['Як називають спільний початок сторін кута?', 'Вершина'],
+    ['Яка літера в записі ∠AOB позначає вершину кута?', 'O — середня'],
+    ['Яким інструментом вимірюють кути?', 'Транспортиром'],
+    ['Як називають кут, менший за 90°?', 'Гострий'],
+    ['Як називають кут, більший за 90°, але менший за 180°?', 'Тупий'],
+    ['Скільки градусів у розгорнутому куті?', '180°'],
+    ['Скільки градусів у повному куті?', '360°'],
+    ['Як називають промінь, що ділить кут навпіл?', 'Бісектриса'],
+    ['Бісектриса ділить кут 70° на два кути. По скільки градусів?', 'По 35°'],
+    ['Чому дорівнює сума суміжних кутів?', '180°'],
+    ['Один із суміжних кутів 40°. Чому дорівнює другий?', '140°'],
+    ['Яку властивість мають вертикальні кути?', 'Вони рівні'],
+    ['Який кут утворюють бісектриси суміжних кутів?', '90°'],
+    ['Як називають прямі, що перетинаються під прямим кутом?', 'Перпендикулярні'],
+    ['Як записати, що прямі a і b перпендикулярні?', 'a ⊥ b'],
+    ['Як називають прямі на площині, які не мають спільних точок?', 'Паралельні'],
+    ['При перетині прямих утворився кут 150°. Чому дорівнює кут між прямими?', '30°'],
+    ['Як називають пряму, яка перетинає дві інші прямі?', 'Січна'],
+    ['a ∥ b, c — січна. Чому дорівнює сума внутрішніх односторонніх кутів?', '180°'],
+    ['a ∥ b, c — січна. Що можна сказати про внутрішні різносторонні кути?', 'Вони рівні'],
+    ['a ∥ b, c — січна. Що можна сказати про відповідні кути?', 'Вони рівні'],
+    ['Паралельні прямі відтинають на одній стороні кута рівні відрізки. Що вони відтинають на іншій стороні?', 'Теж рівні відрізки (теорема Фалеса)'],
+  ]},
+];
+
+const $ = id => document.getElementById(id);
+const PENALTY = 3, SHOW = 1100;   // штраф за пас (с) і скільки показуємо відповідь (мс)
+let G = null, T0 = 60, raf = 0, last = 0;
+
+// ---------- старт ----------
+$('topics').innerHTML = TOPICS.map((t, i) =>
+  `<label class="topic"><input type="checkbox" value="${t.id}" ${i === 0 ? 'checked' : ''}> ${t.title} <small>· ${t.qs.length} питань</small></label>`).join('');
+$('time').innerHTML = [30, 45, 60, 90].map(n => `<button data-n="${n}" class="${n === T0 ? 'on' : ''}">${n} с</button>`).join('');
+$('time').onclick = e => { const b = e.target.closest('button'); if (!b) return; T0 = +b.dataset.n;
+  [...$('time').children].forEach(x => x.classList.toggle('on', x === b)); };
+
+$('go').onclick = () => {
+  const ids = [...document.querySelectorAll('#topics input:checked')].map(x => x.value);
+  const pool = TOPICS.filter(t => ids.includes(t.id)).flatMap(t => t.qs).slice().sort(() => Math.random() - .5);
+  if (!pool.length) { box('<p>Оберіть хоча б одну тему</p><button class="btn" onclick="closeBox()">Ок</button>'); return; }
+  G = { pool, i: 0, cur: 0, state: 'ready', lock: false, n: 0, right: [0, 0],
+        pl: [$('p1').value.trim() || 'Учениця 1', $('p2').value.trim() || 'Учениця 2'].map(n => ({ n, t: T0 })) };
+  $('start').classList.add('hidden'); $('game').classList.remove('hidden');
+  $('q').textContent = `${G.pl[0].n} відповідає першою. Готові?`;
+  $('qn').textContent = ''; $('ans').classList.add('hidden');
+  buttons(); draw();
+};
+
+// ---------- годинники ----------
+function fmt(s) {
+  s = Math.max(0, s);
+  if (s < 10) return s.toFixed(1);
+  const c = Math.ceil(s - 1e-9), m = Math.floor(c / 60);
+  return `${m}:${String(c - m * 60).padStart(2, '0')}`;
+}
+function draw() {
+  G.pl.forEach((p, i) => {
+    const c = $('c' + i);
+    c.querySelector('.nm').textContent = p.n;
+    c.querySelector('.t').textContent = fmt(p.t);
+    c.querySelector('.bar i').style.width = Math.max(0, p.t / T0 * 100) + '%';
+    c.classList.toggle('cur', i === G.cur && G.state !== 'over');
+    c.classList.toggle('low', i === G.cur && G.state === 'run' && p.t <= 10);
+  });
+}
+function tick(now) {
+  if (G.state !== 'run') return;
+  const dt = (now - last) / 1000; last = now;
+  const P = G.pl[G.cur];
+  P.t -= dt;
+  if (P.t <= 0) { P.t = 0; draw(); return over(); }
+  draw(); raf = requestAnimationFrame(tick);
+}
+function run() { G.state = 'run'; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); buttons(); draw(); }
+function stop() { cancelAnimationFrame(raf); }
+
+// ---------- питання ----------
+function showQ() {
+  if (G.i >= G.pool.length) { over(true); return false; }
+  G.n++;
+  $('qn').textContent = `Питання ${G.n} · відповідає ${G.pl[G.cur].n}`;
+  $('q').textContent = G.pool[G.i][0];
+  $('ans').classList.add('hidden');
+  return true;
+}
+
+$('startBtn').onclick = () => { if (showQ()) run(); };
+
+function correct() {
+  if (G.state !== 'run' || G.lock) return;
+  stop(); G.lock = true; G.state = 'show'; G.right[G.cur]++;
+  flash(G.pool[G.i][1], false);
+  draw(); buttons();
+  setTimeout(() => {
+    G.lock = false; G.i++; G.cur = 1 - G.cur;
+    if (showQ()) run();
+  }, SHOW);
+}
+
+function pass() {
+  if (G.state !== 'run' || G.lock) return;
+  const P = G.pl[G.cur];
+  P.t -= PENALTY;
+  if (P.t <= 0) { P.t = 0; draw(); return over(); }
+  G.lock = true;
+  flash(G.pool[G.i][1], true);           // час іде далі
+  setTimeout(() => { G.lock = false; G.i++; showQ(); }, SHOW);
+}
+
+function flash(a, isPass) {
+  const el = $('ans'); el.textContent = (isPass ? 'Пас · відповідь: ' : '✓ ') + a;
+  el.classList.toggle('pass', isPass); el.classList.remove('hidden');
+}
+
+function pause() {
+  if (G.state !== 'run' || G.lock) return;
+  stop(); G.state = 'pause'; buttons(); draw();
+  box(`<h2>Пауза</h2><p>Годинники зупинено.</p><button class="btn" id="cont">Продовжити</button>`);
+  $('cont').onclick = () => { closeBox(); run(); };
+}
+
+function over(noQs) {
+  stop(); G.state = 'over'; G.lock = false; draw(); buttons();
+  const [a, b] = G.pl;
+  let title, text;
+  if (noQs) {
+    title = Math.abs(a.t - b.t) < .05 ? 'Нічия!' : `Перемагає ${a.t > b.t ? a.n : b.n}!`;
+    text = `Питання закінчилися. Залишок часу: ${a.n} — ${fmt(a.t)}, ${b.n} — ${fmt(b.t)}.`;
+  } else {
+    const loser = G.pl[G.cur], win = G.pl[1 - G.cur];
+    title = `Перемагає ${win.n}!`;
+    text = `Час вичерпано: ${loser.n}.`;
+  }
+  text += `<br>Правильних відповідей: ${a.n} — ${G.right[0]}, ${b.n} — ${G.right[1]}.`;
+  box(`<h2>${title}</h2><p>${text}</p>
+    <div class="row" style="justify-content:center"><button class="btn" id="rev">Реванш</button><button class="btn soft" id="menu">Налаштування</button></div>`);
+  $('rev').onclick = () => { closeBox(); $('go').click(); };
+  $('menu').onclick = () => { closeBox(); $('game').classList.add('hidden'); $('start').classList.remove('hidden'); };
+}
+
+function buttons() {
+  const s = G.state;
+  $('startBtn').classList.toggle('hidden', s !== 'ready');
+  ['ok', 'pass', 'pause'].forEach(id => $(id).classList.toggle('hidden', s === 'ready' || s === 'over'));
+}
+
+$('ok').onclick = correct; $('pass').onclick = pass; $('pause').onclick = pause;
+document.addEventListener('keydown', e => {
+  if (!G || $('game').classList.contains('hidden')) return;
+  if (!$('modal').classList.contains('hidden')) {
+    if (e.key === 'Escape' && G.state === 'pause') { e.preventDefault(); closeBox(); run(); }
+    return;
+  }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (G.state === 'ready') $('startBtn').click(); else correct(); }
+  else if (e.key.toLowerCase() === 'p' || e.key.toLowerCase() === 'з') pass();
+  else if (e.key === 'Escape') pause();
+});
+
+function box(html) { $('mbox').innerHTML = html; $('modal').classList.remove('hidden'); }
+function closeBox() { $('modal').classList.add('hidden'); }
+</script>
+</body>
+</html>
